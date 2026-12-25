@@ -103,7 +103,7 @@ func GetClient() (*http.Client, error) {
 		return nil, errors.New("refresh token not found, cannot proceed further")
 	}
 	client := oauthConfig.Client(context.Background(), token)
-	fmt.Println("RT:", token.RefreshToken, ", AT:", token.AccessToken, ", Expiry:", token.Expiry)
+	fmt.Println("google api client created")
 	return client, nil
 }
 
