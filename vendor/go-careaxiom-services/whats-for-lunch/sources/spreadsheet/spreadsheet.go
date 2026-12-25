@@ -3,6 +3,7 @@ package spreadsheet
 import (
 	"encoding/json"
 	"fmt"
+	"go-careaxiom-services/callerauth"
 	"go-careaxiom-services/whats-for-lunch/menu"
 	"net/http"
 	"strconv"
@@ -23,6 +24,9 @@ type Output struct {
 
 /*GetMenu returns tomorrow's menu*/
 func GetMenu(res http.ResponseWriter, req *http.Request) {
+	if _, ok := callerauth.Authenticate(res, req); !ok {
+		return
+	}
 	fmt.Println("getting menu for date")
 	spreadSheetClient, err := authentication.GetClient()
 	if err != nil {
@@ -54,6 +58,9 @@ func GetMenu(res http.ResponseWriter, req *http.Request) {
 
 /*HandleReview review the day's menu*/
 func HandleReview(res http.ResponseWriter, req *http.Request) {
+	if _, ok := callerauth.Authenticate(res, req); !ok {
+		return
+	}
 	switch req.Method {
 	case "post":
 	case "POST":

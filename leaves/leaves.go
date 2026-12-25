@@ -8,6 +8,8 @@ import (
 	"os"
 	"strconv"
 
+	"go-careaxiom-services/callerauth"
+
 	"github.com/umar-muneer/go-careaxiom-utilities/authentication"
 )
 
@@ -106,9 +108,20 @@ func getLeavesStatus(employeeID string) (*leaveStatus, error) {
 	return leaveStatusMap[employeeID], nil
 }
 
-/*GetLeavesStatus get leaves balance of an employee*/
+/*GetLeavesStatus get leaves balance of an employee, callers outside HR can only read their own*/
 func GetLeavesStatus(res http.ResponseWriter, req *http.Request) {
+	caller, ok := callerauth.Authenticate(res, req)
+	if !ok {
+		return
+	}
 	var employeeID = req.URL.Query().Get("employeeID")
+	if employeeID == "" {
+		employeeID = caller.Email
+	}
+	if employeeID != caller.Email && !caller.IsHR() {
+		http.Error(res, "forbidden", http.StatusForbidden)
+		return
+	}
 
 	leaveStatus, leaveStatusErr := getLeavesStatus(employeeID)
 

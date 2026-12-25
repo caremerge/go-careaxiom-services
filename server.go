@@ -25,15 +25,7 @@ func main() {
           					</html>`,
 		BaseURL: "/authenticate",
 	})
-	http.HandleFunc("/authenticate", authentication.BaseHandler)
-	http.HandleFunc("/authenticate/login", authentication.LoginHandler)
-	http.HandleFunc("/authenticate/redirect", authentication.RedirectHandler)
-	http.HandleFunc("/whats-for-lunch", spreadsheet.GetMenu)
-	http.HandleFunc("/lunch/review", spreadsheet.HandleReview)
-	http.HandleFunc("/leaves/status", leaves.GetLeavesStatus)
-	http.HandleFunc("/leaves/cache", leaves.HandleCache)
-	http.HandleFunc("/birthdays/employees", employeeInfo.GetEmployeesWithBirthdays)
-	http.HandleFunc("/anniversaries/employees", employeeInfo.GetEmployeesWithWorkAnniversaries)
+	router := newRouter()
 	fmt.Println("starting server here")
 	var port = ":"
 	if os.Getenv("PORT") != "" {
@@ -42,5 +34,19 @@ func main() {
 		port += "8081"
 	}
 	fmt.Println("binding server on port ", port)
-	log.Fatal(http.ListenAndServe(port, nil))
+	log.Fatal(http.ListenAndServe(port, router))
+}
+
+func newRouter() *http.ServeMux {
+	router := http.NewServeMux()
+	router.HandleFunc("/authenticate", authentication.BaseHandler)
+	router.HandleFunc("/authenticate/login", authentication.LoginHandler)
+	router.HandleFunc("/authenticate/redirect", authentication.RedirectHandler)
+	router.HandleFunc("/whats-for-lunch", spreadsheet.GetMenu)
+	router.HandleFunc("/lunch/review", spreadsheet.HandleReview)
+	router.HandleFunc("/leaves/status", leaves.GetLeavesStatus)
+	router.HandleFunc("/leaves/cache", leaves.HandleCache)
+	router.HandleFunc("/birthdays/employees", employeeInfo.GetEmployeesWithBirthdays)
+	router.HandleFunc("/anniversaries/employees", employeeInfo.GetEmployeesWithWorkAnniversaries)
+	return router
 }
