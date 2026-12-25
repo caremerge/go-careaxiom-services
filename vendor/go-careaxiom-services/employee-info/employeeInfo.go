@@ -8,6 +8,8 @@ import (
 	"os"
 	"time"
 
+	"go-careaxiom-services/callerauth"
+
 	"github.com/umar-muneer/go-careaxiom-utilities/authentication"
 )
 
@@ -126,6 +128,9 @@ func getBirthdaysAndAnniversariesFromSpreadsheet() ([][]string, error) {
 
 /*GetEmployeesWithBirthdays get employess with birthdays according to input */
 func GetEmployeesWithBirthdays(res http.ResponseWriter, req *http.Request) {
+	if _, ok := callerauth.Authenticate(res, req); !ok {
+		return
+	}
 	switch req.Method {
 	case "get":
 	case "GET":
@@ -174,6 +179,9 @@ func GetEmployeesWithBirthdays(res http.ResponseWriter, req *http.Request) {
 
 /*GetEmployeesWithWorkAnniversaries get employees with anniversaries according to input */
 func GetEmployeesWithWorkAnniversaries(res http.ResponseWriter, req *http.Request) {
+	if _, ok := callerauth.Authenticate(res, req); !ok {
+		return
+	}
 	switch req.Method {
 	case "get":
 	case "GET":
