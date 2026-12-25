@@ -3,6 +3,7 @@ package menu
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/ioutil"
 	"net/http"
@@ -137,6 +138,9 @@ func (menu SpreadSheetMenu) GetMenuEntry(date string) (*Entry, error) {
 	if marshalError != nil {
 		return new(Entry), marshalError
 	}
+	if len(spreadSheetOutput.Values) == 0 {
+		return new(Entry), errors.New("no menu entry found for " + date)
+	}
 	menuEntry := newEntry(spreadSheetOutput.Values[0], menu.title)
 	return menuEntry, nil
 }
@@ -159,7 +163,10 @@ func (menu SpreadSheetMenu) PostReview(date string, score float64) (float64, err
 	if err != nil {
 		return 0, err
 	}
-	entry, _ := menu.GetMenuEntry(date)
+	entry, entryErr := menu.GetMenuEntry(date)
+	if entryErr != nil {
+		return 0, entryErr
+	}
 	fmt.Printf("review count is: %f", entry.ReviewCount)
 
 	newReviewCount := entry.ReviewCount + 1
